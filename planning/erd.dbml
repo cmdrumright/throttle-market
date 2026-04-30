@@ -1,0 +1,60 @@
+Table User {
+  id integer [pk, increment]
+  email varchar [unique, not null]
+  password_hash varchar [not null]
+  display_name varchar [not null]
+  avatar_url varchar
+  role varchar [not null, note: 'member | admin']
+  created_at timestamp [not null, default: `now()`]
+}
+
+Table Status {
+  id integer [pk, increment]
+  name varchar [unique, not null, note: 'active | pending_viewing | sold']
+}
+
+Table Listing {
+  id integer [pk, increment]
+  seller_id integer [not null, ref: > User.id]
+  status_id integer [not null, ref: > Status.id]
+  make varchar [not null]
+  model varchar [not null]
+  year integer [not null]
+  mileage integer [not null]
+  price decimal [not null]
+  bike_type varchar [not null, note: 'Sport | Cruiser | Touring | Adventure | Dual-sport | Dirt/Off-road | Naked/Standard | Scooter']
+  color varchar [not null, note: 'Black | White | Red | Blue | Orange | Yellow | Green | Silver | Grey | Brown | Custom']
+  color_custom varchar [note: 'free-text, only set when color = Custom']
+  condition varchar [not null, note: 'excellent | good | fair | poor']
+  description text
+  location_lat float [not null]
+  location_lng float [not null]
+  location_label varchar
+  created_at timestamp [not null, default: `now()`]
+  updated_at timestamp [not null, default: `now()`]
+}
+
+Table Photo {
+  id integer [pk, increment]
+  file_path varchar [not null]
+  order integer [not null, default: 0]
+  uploaded_at timestamp [not null, default: `now()`]
+}
+
+Table ListingPhoto {
+  listing_id integer [not null, ref: > Listing.id]
+  photo_id integer [not null, ref: > Photo.id]
+
+  indexes {
+    (listing_id, photo_id) [pk]
+  }
+}
+
+Table SavedListing {
+  user_id integer [not null, ref: > User.id]
+  listing_id integer [not null, ref: > Listing.id]
+
+  indexes {
+    (user_id, listing_id) [pk]
+  }
+}
